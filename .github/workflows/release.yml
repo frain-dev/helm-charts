@@ -3,87 +3,47 @@ name: Release Charts
 on:
   workflow_dispatch:
     inputs:
-      name:
-        description: "Manual workflow name"
+      tag:
+        description: "Existing chart source tag, such as v3.7.14"
         required: true
+      verify_only:
+        description: "Check an existing public release without writing to GitHub"
+        type: boolean
+        default: true
   push:
     tags:
-      - v*
+      - 'v*'
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: helm-chart-publication
+  cancel-in-progress: false
 
 jobs:
   release:
+    if: github.event_name == 'push' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
     steps:
-      - name: Checkout repository
+      - name: Checkout release automation
         uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
         with:
           fetch-depth: 0
-
-      - name: Configure Git
-        run: |
-          git config user.name "$GITHUB_ACTOR"
-          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
+          persist-credentials: false
 
       - name: Install Helm
         uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4
         with:
           version: 'v3.19.0'
 
-      - name: Add and build dependencies
-        run: |
-          helm dependency update .
-          echo "Dependencies downloaded successfully."
-
-      - name: Package Helm chart
-        run: |
-          mkdir -p .cr-release-packages
-          helm package . --destination .cr-release-packages
-          echo "Packaged chart(s):"
-          ls -lh .cr-release-packages/
-
-      - name: Install chart-releaser
-        run: |
-          CR_VERSION="1.5.0"
-          curl -sSLo cr.tar.gz "https://github.com/helm/chart-releaser/releases/download/v${CR_VERSION}/chart-releaser_${CR_VERSION}_linux_amd64.tar.gz"
-          tar -xzf cr.tar.gz
-          sudo mv cr /usr/local/bin/cr
-          rm -f cr.tar.gz
-          cr version
-
-      - name: Upload chart to GitHub Releases
+      - name: Publish and verify the chart
         env:
-          CR_TOKEN: ${{ secrets.TEMP_PAT }}
-        run: |
-          owner=$(cut -d '/' -f 1 <<< "$GITHUB_REPOSITORY")
-          repo=$(cut -d '/' -f 2 <<< "$GITHUB_REPOSITORY")
-
-          cr upload \
-            --owner "$owner" \
-            --git-repo "$repo" \
-            --token "$CR_TOKEN" \
-            --release-name-template "convoy-{{ .Version }}"
-
-      - name: Update index and push to GitHub Pages
-        env:
-          CR_TOKEN: ${{ secrets.TEMP_PAT }}
-        run: |
-          ls
-          owner=$(cut -d '/' -f 1 <<< "$GITHUB_REPOSITORY")
-          repo=$(cut -d '/' -f 2 <<< "$GITHUB_REPOSITORY")
-
-          # update index and push to github pages
-          git config user.email "$owner@users.noreply.github.com"
-          git config user.name "$owner"
-
-          cr index \
-            --owner "$owner" \
-            --git-repo "$repo" \
-            --token "$CR_TOKEN" \
-            --release-name-template "convoy-{{ .Version }}" \
-            --index-path ./index.yaml \
-            --charts-repo "https://$owner.github.io/$repo" \
-            --push
+          GH_TOKEN: ${{ github.token }}
+          CHART_SOURCE_TAG: ${{ inputs.tag || github.ref_name }}
+          VERIFY_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_only }}
+        run: ./scripts/publish-chart.sh

@@ -45,6 +45,11 @@ jobs:
           chmod +x scripts/verify-env-contract-template.sh
           ./scripts/verify-env-contract-template.sh
 
+      - name: Verify chart publication scripts
+        run: |
+          bash -n scripts/publish-chart.sh
+          ./scripts/test-chart-index.sh
+
       - name: Create kind cluster
         uses: helm/kind-action@v1.12.0
         if: steps.list-changed.outputs.changed == 'true'
