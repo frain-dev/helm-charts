@@ -2,8 +2,8 @@ global:
   convoy:
     # -- Docker image tags for all convoy components
     image: &image "getconvoy/convoy"
-    # -- Docker image tags for all convoy components
-    tag: &tag "v26.7.6"
+    # -- Bundled image tag default; set server.image.tag and agent.image.tag to override
+    tag: &tag "v26.11.0"
     # -- docker-registry secrets used to pull global.convoy.image. Applied to server and agent pods.
     imagePullSecrets: []
     # -- Logger Level for all convoy components

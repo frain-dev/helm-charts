@@ -3,7 +3,7 @@ name: agent
 description: Convoy Agent Chart
 type: application
 version: "3.7.14"
-appVersion: "v26.7.6"
+appVersion: "v26.11.0"
 maintainers:
   - name: Convoy Engineering Team
     email: engineering@getconvoy.io

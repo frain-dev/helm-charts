@@ -130,6 +130,31 @@ for stale in CONVOY_DISPATCHER_DENY_LIST CONVOY_READ_REPLICA_DSN; do
   fi
 done
 
+# Both the init and app containers must default to the advertised appVersion.
+# Users can still pin a component to a different version in their values.
+app_version="$(awk -F '"' '/^appVersion: "/ {print $2}' Chart.yaml)"
+[[ -n "$app_version" ]] || fail "missing chart appVersion"
+expect_convoy_images() {
+  local workload=$1 template=$2 expected=$3
+  shift 3
+  local rendered actual
+  rendered="$(helm template image-contract . \
+    --show-only "charts/${workload}/templates/${template}.yaml" "$@")"
+  actual="$(awk '$1 == "image:" && $2 ~ /^"?getconvoy\/convoy:/ {gsub(/"/, "", $2); print $2}' <<< "$rendered")"
+  [[ "$actual" == "$(printf 'getconvoy/convoy:%s\ngetconvoy/convoy:%s' "$expected" "$expected")" ]] ||
+    fail "${workload}/${template}: expected two Convoy images at ${expected}, got ${actual}"
+}
+for workload in server agent; do
+  for template in deployment rollout; do
+    rollout=false
+    if [[ "$template" == rollout ]]; then rollout=true; fi
+    expect_convoy_images "$workload" "$template" "$app_version" \
+      --set "${workload}.rollout.enabled=$rollout"
+    expect_convoy_images "$workload" "$template" v26.7.6 \
+      --set "${workload}.rollout.enabled=$rollout" --set-string "${workload}.image.tag=v26.7.6"
+  done
+done
+
 # Test the actual workload separately so one correct result cannot mask the other.
 expect_retention_enabled() {
   local workload=$1 template=$2 expected=$3

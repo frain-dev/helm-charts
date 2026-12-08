@@ -3,7 +3,7 @@ name: convoy
 description: Open Source Webhooks Gateway
 type: application
 version: "3.7.14"
-appVersion: "v26.7.6"
+appVersion: "v26.11.0"
 keywords:
   - Webhooks
   - Kubernetes
@@ -17,6 +17,10 @@ annotations:
   artifacthub.io/changes: |
     - kind: added
       description: Global retention period and webhook archiving defaults for server and agent
+    - kind: fixed
+      description: Honor the global retention switch when no component override is set
+    - kind: changed
+      description: Use Convoy v26.11.0 for server and agent
 dependencies:
   - name: postgresql
     version: 12.5.6

@@ -1,6 +1,6 @@
 # convoy
 
-![Version: 3.7.14](https://img.shields.io/badge/Version-3.7.14-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v26.7.6](https://img.shields.io/badge/AppVersion-v26.7.6-informational?style=flat-square)
+![Version: 3.7.14](https://img.shields.io/badge/Version-3.7.14-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v26.11.0](https://img.shields.io/badge/AppVersion-v26.11.0-informational?style=flat-square)
 
 Open Source Webhooks Gateway
 
@@ -45,6 +45,14 @@ helm install convoy convoy/convoy --values values.yaml
 ```bash
 helm install convoy .
 ```
+
+## Convoy image version
+
+The chart ships a default Convoy image for both server and agent. To pin a
+different version, set `server.image.tag` and `agent.image.tag` explicitly.
+Changing just `global.convoy.tag` in an override file does not replace the
+component tags. Before upgrading, review any explicit pins or copied defaults
+from your current values file; those values can keep the old image in use.
 
 ## Retention
 
@@ -230,7 +238,7 @@ server:
 | global.convoy.sentry_dsn | string | `""` | Sentry DSN |
 | global.convoy.sentry_environment | string | `"oss"` | Sentry environment |
 | global.convoy.sentry_sample_rate | float | `1` | Sentry sample rate for error sampling (0.0 to 1.0) |
-| global.convoy.tag | string | `"v26.7.6"` | Docker image tags for all convoy components |
+| global.convoy.tag | string | `"v26.11.0"` | Bundled image tag default; set server.image.tag and agent.image.tag to override |
 | global.convoy.tracer_enabled | bool | `false` | Tracing config for all convoy services |
 | global.convoy.tracer_type | string | `"otel"` | Tracing provider type |
 | global.externalDatabase.database | string | `"convoy"` | Database name for the external database |

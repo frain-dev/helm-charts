@@ -40,6 +40,14 @@ helm install convoy convoy/convoy --values values.yaml
 helm install convoy .
 ```
 
+## Convoy image version
+
+The chart ships a default Convoy image for both server and agent. To pin a
+different version, set `server.image.tag` and `agent.image.tag` explicitly.
+Changing just `global.convoy.tag` in an override file does not replace the
+component tags. Before upgrading, review any explicit pins or copied defaults
+from your current values file; those values can keep the old image in use.
+
 ## Retention
 
 Set `global.convoy.retention_enabled: false` to disable retention on both
