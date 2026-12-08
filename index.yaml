@@ -18,6 +18,50 @@ entries:
   - annotations:
       artifacthub.io/changes: |
         - kind: added
+          description: Global retention period and webhook archiving defaults for server and agent
+        - kind: fixed
+          description: Honor the global retention switch when no component override is set
+        - kind: changed
+          description: Use Convoy v26.11.0 for server and agent
+    apiVersion: v2
+    appVersion: v26.11.0
+    created: "2026-12-08T20:26:22.082279+01:00"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 12.5.6
+    - condition: redis.enabled
+      name: redis
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 17.11.3
+    - condition: agent.enabled
+      name: agent
+      repository: ""
+      version: 3.7.14
+    - condition: server.enabled
+      name: server
+      repository: ""
+      version: 3.7.14
+    description: Open Source Webhooks Gateway
+    digest: 661ca4491b7110fd87a96d1edbc2a4bf6afc6e6ad6d876c1742d7d21f772517d
+    keywords:
+    - Webhooks
+    - Kubernetes
+    - Convoy
+    - Gateway
+    maintainers:
+    - email: engineering@getconvoy.io
+      name: Convoy Engineering Team
+      url: https://getconvoy.io
+    name: convoy
+    type: application
+    urls:
+    - https://github.com/frain-dev/helm-charts/releases/download/convoy-3.7.14/convoy-3.7.14.tgz
+    version: 3.7.14
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: added
           description: Apply global.convoy.imagePullSecrets to server and agent pods
     apiVersion: v2
     appVersion: v26.7.6
@@ -1309,4 +1353,4 @@ entries:
     urls:
     - https://github.com/frain-dev/helm-charts/releases/download/convoy-server-1.0.0/server-1.0.0.tgz
     version: 1.0.0
-generated: "2026-08-31T16:09:31.279703321Z"
+generated: "2026-12-08T20:26:22.076999+01:00"
