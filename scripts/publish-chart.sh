@@ -64,7 +64,8 @@ fi
 chart_version="$(helm show chart "$package" | awk '/^version: / {gsub(/"/, "", $2); print $2}')"
 [[ "$chart_version" == "$version" ]] || fail "the published archive has an unexpected chart version"
 digest="$(shasum -a 256 "$package" | awk '{print $1}')"
-gh api "repos/$repo/contents/index.yaml?ref=gh-pages" > "$d/index.json"
+index_commit="$(gh api "repos/$repo/git/ref/heads/gh-pages" --jq .object.sha)"
+gh api "repos/$repo/contents/index.yaml?ref=$index_commit" > "$d/index.json"
 jq -er .content "$d/index.json" | base64 -d > "$d/current.yaml"
 if ruby scripts/check-chart-index.rb entry "$d/current.yaml" "$version" "$digest" "$asset_url"; then
   echo "Index already contains the verified chart"
@@ -72,10 +73,10 @@ else
   [[ "$mode" == false ]] || fail "the verified chart is not in the Pages branch index"
   helm repo index "$d/packages" --merge "$d/current.yaml" --url "${asset_url%/*}"
   ruby scripts/check-chart-index.rb addition "$d/packages/index.yaml" "$version" "$digest" "$asset_url" "$d/current.yaml"
-  jq -n --arg sha "$(jq -er .sha "$d/index.json")" \
+  index_commit="$(jq -n --arg sha "$(jq -er .sha "$d/index.json")" \
     --rawfile index "$d/packages/index.yaml" --arg version "$version" \
     '{message:("Publish Helm chart " + $version), content:($index|@base64), sha:$sha, branch:"gh-pages"}' |
-    gh api -X PUT "repos/$repo/contents/index.yaml" --input - --jq .commit.html_url
+    gh api -X PUT "repos/$repo/contents/index.yaml" --input - --jq .commit.sha)"
 fi
 
 if [[ "$mode" == false ]]; then
@@ -86,14 +87,16 @@ fi
 attempts=1
 [[ "$mode" == true ]] || attempts=30
 for ((i=1; i<=attempts; i++)); do
-  if curl -fsSL "${pages_url%/}/index.yaml" -o "$d/public.yaml" &&
+  if built_commit="$(gh api "repos/$repo/pages/builds/latest" --jq 'select(.status == "built") | .commit')" &&
+     [[ "$built_commit" == "$index_commit" ]] &&
+     curl -fsSL "${pages_url%/}/index.yaml" -o "$d/public.yaml" &&
      ruby scripts/check-chart-index.rb entry "$d/public.yaml" "$version" "$digest" "$asset_url" >/dev/null 2>&1; then
     mkdir "$d/pulled"
     helm pull convoy --repo "$pages_url" --version "$version" --destination "$d/pulled"
     cmp "$package" "$d/pulled/$filename" || fail "the public Helm pull did not match the release archive"
-    echo "Verified public $filename ($digest)"
+    echo "Verified Pages build $built_commit and public $filename ($digest)"
     exit 0
   fi
   (( i == attempts )) || sleep 15
 done
-fail "public Pages index has not exposed the verified chart"
+fail "Pages has not built index commit $index_commit and exposed the verified chart"
