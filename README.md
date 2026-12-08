@@ -1,6 +1,6 @@
 # convoy
 
-![Version: 3.7.14](https://img.shields.io/badge/Version-3.7.14-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v26.7.6](https://img.shields.io/badge/AppVersion-v26.7.6-informational?style=flat-square)
+![Version: 3.7.14](https://img.shields.io/badge/Version-3.7.14-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v26.11.0](https://img.shields.io/badge/AppVersion-v26.11.0-informational?style=flat-square)
 
 Open Source Webhooks Gateway
 
@@ -45,6 +45,26 @@ helm install convoy convoy/convoy --values values.yaml
 ```bash
 helm install convoy .
 ```
+
+## Convoy image version
+
+The chart ships a default Convoy image for both server and agent. To pin a
+different version, set `server.image.tag` and `agent.image.tag` explicitly.
+Changing just `global.convoy.tag` in an override file does not replace the
+component tags. Before upgrading, review any explicit pins or copied defaults
+from your current values file; those values can keep the old image in use.
+
+## Retention
+
+Set `global.convoy.retention_enabled: false` to disable retention on both
+server and agent. An explicit `server.env.retention.enabled` or
+`agent.env.retention.enabled` overrides the global value for that component.
+Retention stays enabled if neither value is set.
+
+On upgrades, omit those component keys if you want the global setting to
+apply. A copied old defaults file or `--reuse-values` can carry forward
+component-level `enabled: true`; use `--reset-values` with your reviewed
+override file if you intend to drop inherited values.
 
 ## Object Storage
 
@@ -140,7 +160,7 @@ server:
 | agent.env.pyroscope.profile_id | string | `""` |  |
 | agent.env.pyroscope.url | string | `""` |  |
 | agent.env.pyroscope.username | string | `""` |  |
-| agent.env.retention.enabled | bool | `true` | Gate licensed partition drop |
+| agent.env.retention | object | `{}` | Optional retention overrides. Set enabled here to override the global setting. |
 | agent.env.retention.period | string | | Keep window for partition drop (omit for app default `720h`; deprecated alias `env.retention_policy.policy`) |
 | agent.env.webhook_archiving.enabled | bool | | Gate cold-storage archive/export (omit for app default `false`; deprecated alias `env.retention_policy.enabled`) |
 | agent.env.sign_up_enabled | bool | `false` |  |
@@ -218,7 +238,7 @@ server:
 | global.convoy.sentry_dsn | string | `""` | Sentry DSN |
 | global.convoy.sentry_environment | string | `"oss"` | Sentry environment |
 | global.convoy.sentry_sample_rate | float | `1` | Sentry sample rate for error sampling (0.0 to 1.0) |
-| global.convoy.tag | string | `"v26.7.6"` | Docker image tags for all convoy components |
+| global.convoy.tag | string | `"v26.11.0"` | Bundled image tag default; set server.image.tag and agent.image.tag to override |
 | global.convoy.tracer_enabled | bool | `false` | Tracing config for all convoy services |
 | global.convoy.tracer_type | string | `"otel"` | Tracing provider type |
 | global.externalDatabase.database | string | `"convoy"` | Database name for the external database |
@@ -299,7 +319,7 @@ server:
 | server.env.pyroscope.profile_id | string | `""` |  |
 | server.env.pyroscope.url | string | `""` |  |
 | server.env.pyroscope.username | string | `""` |  |
-| server.env.retention.enabled | bool | `true` | Gate licensed partition drop |
+| server.env.retention | object | `{}` | Optional retention overrides. Set enabled here to override the global setting. |
 | server.env.retention.period | string | | Keep window for partition drop (omit for app default `720h`; deprecated alias `env.retention_policy.policy`) |
 | server.env.webhook_archiving.enabled | bool | | Gate cold-storage archive/export (omit for app default `false`; deprecated alias `env.retention_policy.enabled`) |
 | server.env.root_path | string | `""` | Configure root patth for convoy server e.g. "/convoy" |
