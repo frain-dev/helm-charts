@@ -46,6 +46,18 @@ helm install convoy convoy/convoy --values values.yaml
 helm install convoy .
 ```
 
+## Retention
+
+Set `global.convoy.retention_enabled: false` to disable retention on both
+server and agent. An explicit `server.env.retention.enabled` or
+`agent.env.retention.enabled` overrides the global value for that component.
+Retention stays enabled if neither value is set.
+
+On upgrades, omit those component keys if you want the global setting to
+apply. A copied old defaults file or `--reuse-values` can carry forward
+component-level `enabled: true`; use `--reset-values` with your reviewed
+override file if you intend to drop inherited values.
+
 ## Object Storage
 
 Convoy supports `s3`, `on_prem`, and `azure_blob` storage backends, selected via
@@ -140,7 +152,7 @@ server:
 | agent.env.pyroscope.profile_id | string | `""` |  |
 | agent.env.pyroscope.url | string | `""` |  |
 | agent.env.pyroscope.username | string | `""` |  |
-| agent.env.retention.enabled | bool | `true` | Gate licensed partition drop |
+| agent.env.retention | object | `{}` | Optional retention overrides. Set enabled here to override the global setting. |
 | agent.env.retention.period | string | | Keep window for partition drop (omit for app default `720h`; deprecated alias `env.retention_policy.policy`) |
 | agent.env.webhook_archiving.enabled | bool | | Gate cold-storage archive/export (omit for app default `false`; deprecated alias `env.retention_policy.enabled`) |
 | agent.env.sign_up_enabled | bool | `false` |  |
@@ -299,7 +311,7 @@ server:
 | server.env.pyroscope.profile_id | string | `""` |  |
 | server.env.pyroscope.url | string | `""` |  |
 | server.env.pyroscope.username | string | `""` |  |
-| server.env.retention.enabled | bool | `true` | Gate licensed partition drop |
+| server.env.retention | object | `{}` | Optional retention overrides. Set enabled here to override the global setting. |
 | server.env.retention.period | string | | Keep window for partition drop (omit for app default `720h`; deprecated alias `env.retention_policy.policy`) |
 | server.env.webhook_archiving.enabled | bool | | Gate cold-storage archive/export (omit for app default `false`; deprecated alias `env.retention_policy.enabled`) |
 | server.env.root_path | string | `""` | Configure root patth for convoy server e.g. "/convoy" |

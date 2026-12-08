@@ -40,6 +40,18 @@ helm install convoy convoy/convoy --values values.yaml
 helm install convoy .
 ```
 
+## Retention
+
+Set `global.convoy.retention_enabled: false` to disable retention on both
+server and agent. An explicit `server.env.retention.enabled` or
+`agent.env.retention.enabled` overrides the global value for that component.
+Retention stays enabled if neither value is set.
+
+On upgrades, omit those component keys if you want the global setting to
+apply. A copied old defaults file or `--reuse-values` can carry forward
+component-level `enabled: true`; use `--reset-values` with your reviewed
+override file if you intend to drop inherited values.
+
 ## Object Storage
 
 Convoy supports `s3`, `on_prem`, and `azure_blob` storage backends, selected via

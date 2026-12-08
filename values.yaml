@@ -45,7 +45,7 @@ global:
     # Deprecated per-component aliases still work: retention_policy.policy / .enabled
     # When period / archiving are unset everywhere, chart omits those env vars so
     # extraEnvs CONVOY_RETENTION_POLICY(_ENABLED) still migrate.
-    retention_enabled: &retentionEnabled true
+    retention_enabled: true
     # -- Enable usage analytics
     enable_usage_analytics: &enabledUsageAnalytics true
     # -- API version
@@ -261,8 +261,8 @@ agent:
       password: ""
       profile_id: ""
     enable_feature_flag: []
-    retention:
-      enabled: *retentionEnabled
+    # -- Optional retention overrides. Set enabled here to override the global setting.
+    retention: {}
     webhook_archiving: {}
     analytics_enabled: *enabledUsageAnalytics
     storage:
@@ -410,8 +410,8 @@ server:
       password: ""
       profile_id: ""
     enable_feature_flag: []
-    retention:
-      enabled: *retentionEnabled
+    # -- Optional retention overrides. Set enabled here to override the global setting.
+    retention: {}
     webhook_archiving: {}
     analytics_enabled: *enabledUsageAnalytics
     storage:

@@ -130,6 +130,32 @@ for stale in CONVOY_DISPATCHER_DENY_LIST CONVOY_READ_REPLICA_DSN; do
   fi
 done
 
+# Test the actual workload separately so one correct result cannot mask the other.
+expect_retention_enabled() {
+  local workload=$1 template=$2 expected=$3
+  shift 3
+  local rendered actual
+  rendered="$(helm template env-contract-retention . \
+    --show-only "charts/${workload}/templates/${template}.yaml" "$@")"
+  actual="$(awk '/name: CONVOY_RETENTION_ENABLED$/ { getline; gsub(/["[:space:]]/, ""); print }' <<< "$rendered")"
+  [[ "$actual" == "value:$expected" ]] ||
+    fail "${workload}/${template}: expected one retention flag with value ${expected}, got ${actual}"
+}
+
+for workload in server agent; do
+  expect_retention_enabled "$workload" deployment true
+  expect_retention_enabled "$workload" deployment false \
+    --set global.convoy.retention_enabled=false
+  expect_retention_enabled "$workload" deployment false \
+    --set "${workload}.env.retention.enabled=false"
+  expect_retention_enabled "$workload" deployment true \
+    --set global.convoy.retention_enabled=false \
+    --set "${workload}.env.retention.enabled=true"
+  expect_retention_enabled "$workload" rollout false \
+    --set "${workload}.rollout.enabled=true" \
+    --set global.convoy.retention_enabled=false
+done
+
 # --- Retention: global defaults apply to server and agent unless env overrides ---
 OUT_RET_GLOBAL="$(helm template env-contract-ret-global . \
   --set global.convoy.retention_period=48h \
